@@ -1,0 +1,356 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "02f5fde7-1f9a-46b9-bffe-1d17f8ab8d6a",
+      "name": "Merge GNews & NewsAPI",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        720,
+        208
+      ],
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID_HERE",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a9550de5-2693-4c3d-bfb9-e8b1d59c669e",
+      "name": "Send summary to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        1392,
+        208
+      ],
+      "webhookId": "21eb8e1c-87de-45af-888d-699fbd443bc8",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "KJhRVmqvXgzuL5Y0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "articles",
+              "type": "string",
+              "value": "={{ $json.articles }}",
+              "id": "f030ab1f-df47-49fd-9a2e-020622f8a8f6"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "31f59549-6366-437c-912e-b6c332e77118",
+      "name": "Map to articles",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        384,
+        112
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "articles",
+              "type": "string",
+              "value": "={{ $json.articles }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3103aec5-7a6e-46fe-8e1d-12884591df91",
+      "name": "Map to articles1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        384,
+        304
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=** Select Top Articles **\nFrom {{$json.articles}}, choose the 15 most relevant articles related to AI Agents advancements, tools, research, and applications.\n\n** Summarize Clearly **\nWrite in clear, professional, and readable language, summarizing the main point of each article in 1-2 short sentences.\n\n** Include Links **\nAfter each summary, add the article's URL for readers to explore more.\n\n** Add the Date **\nBegin the summary with today’s date:\n{{ $now.format('yyyy/MM/dd') }}\n",
+        "options": {
+          "systemMessage": "** Output Format **\nOnly return the summary in plain text – no explanations or additional formatting. Keep the response up to 2000 characters"
+        }
+      },
+      "id": "72c75820-bdb9-4fba-be7e-97380d2e6731",
+      "name": "AI News Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1008,
+        208
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "url": "https://gnews.io/api/v4/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "AI Agents OR LLMs OR Generative AI OR AWS"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            },
+            {
+              "name": "apikey",
+              "value": "YOUR_GNEWS_API_KEY_HERE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a87cde02-2b4a-41e0-ab3a-99482c8681af",
+      "name": "Get GNews articles",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        144,
+        112
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "AI Agents OR AI OR LLMs OR Generative AI or AWS "
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            },
+            {
+              "name": "pageSize",
+              "value": "20"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "YOUR_NEWSAPI_KEY_HERE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c8934f0-7cc5-48c4-acc8-0f32bb35402c",
+      "name": "Get NewsAPI articles",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        144,
+        304
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "id": "2d303e07-7dbb-443e-83e5-ac79d7fc2085",
+      "name": "Trigger Every Day at 10am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -304,
+        208
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "content": "## Get the Most Recent Articles",
+        "height": 540,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "130cb480-d144-4eac-82f5-2ed5f9eb5789",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Create Summarizon & Send via Telegram",
+        "height": 540,
+        "width": 720,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        912,
+        0
+      ],
+      "id": "c076b51c-58f4-4c26-9aee-f483c0c562b3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        992,
+        400
+      ],
+      "id": "b026e0e4-9502-4237-89e4-5d4d073a1fda",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZCFFnRQvfs3LgUKO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge GNews & NewsAPI": {
+      "main": [
+        [
+          {
+            "node": "AI News Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to articles": {
+      "main": [
+        [
+          {
+            "node": "Merge GNews & NewsAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to articles1": {
+      "main": [
+        [
+          {
+            "node": "Merge GNews & NewsAPI",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI News Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Send summary to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get GNews articles": {
+      "main": [
+        [
+          {
+            "node": "Map to articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get NewsAPI articles": {
+      "main": [
+        [
+          {
+            "node": "Map to articles1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Every Day at 10am": {
+      "main": [
+        [
+          {
+            "node": "Get GNews articles",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get NewsAPI articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI News Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "4ef22b15-82a3-4be9-a14b-a224d3a7f4e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "13f3d2428f1b71b36e063d9ed1a3500a0cf838d63d17206333375bae1a4a7027"
+  },
+  "id": "aMjusqPHgm8uu7AH",
+  "tags": []
+}

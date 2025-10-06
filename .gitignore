@@ -1,0 +1,37 @@
+
+# Byterover MCP Rules
+.clinerules/byterover-rules.md
+.kilocode/rules/byterover-rules.md
+.roo/rules/byterover-rules.md
+.windsurf/rules/byterover-rules.md
+.cursor/rules/byterover-rules.mdc
+.kiro/steering/byterover-rules.md
+.qoder/rules/byterover-rules.md
+.augment/rules/byterover-rules.md
+AGENTS.md
+CLAUDE.md
+
+# Security - API Keys and Sensitive Data
+*.env
+.env.*
+config.json
+secrets.json
+credentials.json
+*api-key*
+*apikey*
+*token*
+*secret*
+*password*
+
+# N8N Specific
+n8n-config/
+.n8n/
+workflows-with-keys/
+*production*.json
+*private*.json
+
+# Backup files
+*.backup
+*.bak
+*_backup.json
+*_private.json
